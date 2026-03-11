@@ -1,0 +1,59 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# ========================
+# Azure Functions
+# ========================
+local.settings.json
+.azurefunctions/
+bin/
+obj/
+
+# ========================
+# Secrets / credentials
+# ========================
+.env
+.env.*
+*.key
+*.pem
+
+# ========================
+# Data files (optional)
+# ========================
+data/
+results.json
+plots/
+
+# ========================
+# Docker
+# ========================
+docker-compose.override.yml
+
+# ========================
+# VS Code
+# ========================
+.vscode/
+
+# ========================
+# OS files
+# ========================
+.DS_Store
+Thumbs.db
+.python_packages
+
+# ========================
+# PDF files
+# ========================
+Project-2-Instructions.pdf

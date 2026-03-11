@@ -1,0 +1,9 @@
+data/
+plots/
+results.json
+docker-compose.yml
+Dockerfile
+__pycache__/
+.gitignore
+local.settings.json
+.venv
