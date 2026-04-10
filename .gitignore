@@ -57,3 +57,13 @@ Thumbs.db
 # PDF files
 # ========================
 Project-2-Instructions.pdf
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# Temporary/editor junk
+*.goutputstream-*

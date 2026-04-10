@@ -1,0 +1,2 @@
+Frontend Deployment Link = https://dietanalysisstorage001.z9.web.core.windows.net/
+GitHub Repository = https://github.com/ailtonrjr/project-2-cloud-dashboard

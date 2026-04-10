@@ -2,5 +2,7 @@ azure-functions
 azure-storage-blob
 pandas
 numpy
-matplotlib
-seaborn
+azure-cosmos
+bcrypt
+PyJWT
+requests

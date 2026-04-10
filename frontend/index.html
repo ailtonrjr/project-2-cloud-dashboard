@@ -16,6 +16,58 @@
 
   <main class="container mx-auto p-6">
 
+  <!-- Auth Section -->
+  <section id="authSection" class="max-w-md mx-auto bg-white p-6 rounded shadow">
+    <h2 class="text-2xl font-semibold mb-4">Login or Register</h2>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium mb-1">Name (for registration)</label>
+      <input id="authName" type="text" class="w-full p-2 border rounded" placeholder="Your name" />
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium mb-1">Email</label>
+      <input id="authEmail" type="email" class="w-full p-2 border rounded" placeholder="you@example.com" />
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium mb-1">Password</label>
+      <input id="authPassword" type="password" class="w-full p-2 border rounded" placeholder="Password" />
+    </div>
+
+    <div class="flex gap-3">
+      <button id="loginBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Login
+      </button>
+      <button id="registerBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+        Register
+      </button>
+    </div>
+
+    <div class="mt-4">
+      <button id="githubLoginBtn" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-black">
+        Login with GitHub
+      </button>
+    </div>
+
+    <p id="authMessage" class="mt-4 text-sm text-red-600"></p>
+  </section>
+
+  <!-- Dashboard Section -->
+  <section id="dashboardSection" class="hidden">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h2 class="text-2xl font-semibold">Dashboard</h2>
+        <p class="text-sm text-gray-600">Protected content</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="currentUserName" class="text-sm text-gray-700"></span>
+        <button id="logoutBtn" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+          Logout
+        </button>
+      </div>
+    </div>
+
     <!-- Metadata -->
     <section class="mb-8">
       <h2 class="text-2xl font-semibold mb-4">Execution Summary</h2>
@@ -78,234 +130,46 @@
       </div>
     </section>
 
-  </main>
+    <!-- Recipe Search -->
+    <section class="mb-8">
+      <h2 class="text-2xl font-semibold mb-4">Recipe Search</h2>
+      <div class="flex flex-wrap gap-4 mb-4">
+        <select id="recipeDietFilter" class="p-2 border rounded">
+          <option value="all">All Diet Types</option>
+          <option value="dash">dash</option>
+          <option value="keto">keto</option>
+          <option value="mediterranean">mediterranean</option>
+          <option value="paleo">paleo</option>
+          <option value="vegan">vegan</option>
+        </select>
+
+        <input
+          id="recipeSearchInput"
+          type="text"
+          placeholder="Search by keyword"
+          class="p-2 border rounded"
+        />
+
+        <button id="recipeSearchBtn" class="bg-blue-600 text-white py-2 px-4 rounded">
+          Search Recipes
+        </button>
+      </div>
+
+      <div id="recipeResults" class="bg-white p-4 shadow rounded mb-4"></div>
+
+      <div class="flex gap-2">
+        <button id="prevPageBtn" class="bg-gray-300 py-2 px-4 rounded">Previous</button>
+        <button id="nextPageBtn" class="bg-gray-300 py-2 px-4 rounded">Next</button>
+      </div>
+    </section>
+  </section>
+
+</main>
 
   <footer class="bg-blue-600 p-4 text-white text-center mt-10">
-    <p>&copy; 2025 Nutritional Insights. All Rights Reserved.</p>
+    <p>&copy; 2026 Nutritional Insights. All Rights Reserved.</p>
   </footer>
 
-   <script>
-    const API_URL = "https://diet-analysis-afb4ceacghajcsbp.canadacentral-01.azurewebsites.net/api/insights";
-
-    let allData = null;
-    let barChartInstance = null;
-    let pieChartInstance = null;
-    let scatterChartInstance = null;
-
-    async function loadInsights() {
-      try {
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error("Failed to fetch insights");
-        const data = await response.json();
-
-        allData = data;
-
-        updateMetadata(data);
-        populateFilter(data.avgMacros);
-        renderAllCharts();
-      } catch (error) {
-        console.error("Error loading insights:", error);
-        alert("Failed to load insights from Azure Function.");
-      }
-    }
-
-    function updateMetadata(data) {
-      document.getElementById("executionTime").textContent = `${data.executionTimeMs} ms`;
-      document.getElementById("lastUpdated").textContent = data.lastUpdatedUtc || "--";
-      document.getElementById("recordsAnalyzed").textContent = data.recordsAnalyzed || "--";
-    }
-
-    function populateFilter(avgMacros) {
-      const filter = document.getElementById("dietFilter");
-      const currentValue = filter.value;
-
-      filter.innerHTML = `<option value="all">All Diet Types</option>`;
-
-      avgMacros.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item.Diet_type || item.diet_type;
-        opt.textContent = item.Diet_type || item.diet_type;
-        filter.appendChild(opt);
-      });
-
-      filter.value = currentValue || "all";
-    }
-
-    function getFilteredAvgMacros() {
-      const selectedDiet = document.getElementById("dietFilter").value;
-      const rows = allData.avgMacros || [];
-
-      if (selectedDiet === "all") return rows;
-
-      return rows.filter(r => (r.Diet_type || r.diet_type) === selectedDiet);
-    }
-
-    function getFilteredScatterData() {
-      const selectedDiet = document.getElementById("dietFilter").value;
-      const rows = allData.scatterData || [];
-
-      if (selectedDiet === "all") return rows;
-
-      return rows.filter(r => r.diet_type === selectedDiet);
-    }
-
-    function getFilteredDistribution() {
-      const selectedDiet = document.getElementById("dietFilter").value;
-      const rows = allData.dietDistribution || [];
-
-      if (selectedDiet === "all") return rows;
-
-      return rows.filter(r => r.diet_type === selectedDiet);
-    }
-
-    function getFilteredHeatmap() {
-      const selectedDiet = document.getElementById("dietFilter").value;
-      const rows = allData.heatmapData || [];
-
-      if (selectedDiet === "all") return rows;
-
-      return rows.filter(r => r.diet_type === selectedDiet);
-    }
-
-    function renderAllCharts() {
-      renderBarChart(getFilteredAvgMacros());
-      renderPieChart(getFilteredDistribution());
-      renderScatterChart(getFilteredScatterData());
-      renderHeatmap(getFilteredHeatmap());
-    }
-
-    function renderBarChart(rows) {
-      const ctx = document.getElementById("barChart").getContext("2d");
-
-      const labels = rows.map(r => r.Diet_type || r.diet_type);
-      const protein = rows.map(r => r.protein);
-      const carbs = rows.map(r => r.carbs);
-      const fat = rows.map(r => r.fat);
-
-      if (barChartInstance) barChartInstance.destroy();
-
-      barChartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels,
-          datasets: [
-            { label: "Protein", data: protein },
-            { label: "Carbs", data: carbs },
-            { label: "Fat", data: fat }
-          ]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: { position: "top" }
-          }
-        }
-      });
-    }
-
-    function renderPieChart(rows) {
-      const ctx = document.getElementById("pieChart").getContext("2d");
-
-      const labels = rows.map(r => r.diet_type);
-      const counts = rows.map(r => r.count);
-
-      if (pieChartInstance) pieChartInstance.destroy();
-
-      pieChartInstance = new Chart(ctx, {
-        type: "pie",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "Diet Distribution",
-              data: counts
-            }
-          ]
-        },
-        options: {
-          responsive: true
-        }
-      });
-    }
-
-    function renderScatterChart(rows) {
-      const ctx = document.getElementById("scatterPlot").getContext("2d");
-
-      const points = rows.slice(0, 100).map(r => ({
-        x: r.carbs,
-        y: r.protein
-      }));
-
-      if (scatterChartInstance) scatterChartInstance.destroy();
-
-      scatterChartInstance = new Chart(ctx, {
-        type: "scatter",
-        data: {
-          datasets: [
-            {
-              label: "Protein vs Carbs",
-              data: points
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: "Carbs"
-              }
-            },
-            y: {
-              title: {
-                display: true,
-                text: "Protein"
-              }
-            }
-          }
-        }
-      });
-    }
-
-    function renderHeatmap(rows) {
-      const heatmapDiv = document.getElementById("heatmap");
-
-      if (!rows.length) {
-        heatmapDiv.innerHTML = "<p class='text-gray-500'>No heatmap data available.</p>";
-        return;
-      }
-
-      let html = `
-        <table class="min-w-full text-sm border border-gray-200">
-          <thead>
-            <tr class="bg-gray-200">
-              <th class="border px-2 py-1">Diet Type</th>
-              <th class="border px-2 py-1">Metric</th>
-              <th class="border px-2 py-1">Value</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      rows.forEach(r => {
-        html += `
-          <tr>
-            <td class="border px-2 py-1">${r.diet_type}</td>
-            <td class="border px-2 py-1">${r.metric}</td>
-            <td class="border px-2 py-1">${Number(r.value).toFixed(2)}</td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody></table>`;
-      heatmapDiv.innerHTML = html;
-    }
-
-    document.getElementById("dietFilter").addEventListener("change", renderAllCharts);
-    document.getElementById("refreshBtn").addEventListener("click", loadInsights);
-
-    loadInsights();
-  </script>
+   <script src="app.js"></script>
 </body>
 </html>
